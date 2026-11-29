@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import Navigation from './components/Layout/Navigation';
@@ -13,22 +12,22 @@ const Layout = () => {
   const location = useLocation();
   const isHome = location.pathname === '/';
 
-  if (isHome) {
-    return (
-      <div style={{ backgroundColor: 'var(--bg-color)' }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </div>
-    );
-  }
-
   return (
-    <div className="app-container">
+    <div className={`app-container${isHome ? ' home-app' : ''}`}>
       <Navigation />
-      <main className="page-content" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
-        <div style={{ minWidth: '1200px', height: '100%', position: 'relative', overflow: 'hidden' }}>
+      <main
+        className={`page-content${isHome ? ' home-content' : ''}`}
+        style={isHome ? undefined : { overflowX: 'auto', overflowY: 'hidden' }}
+      >
+        <div
+          style={
+            isHome
+              ? undefined
+              : { minWidth: '1200px', height: '100%', position: 'relative', overflow: 'hidden' }
+          }
+        >
           <Routes>
+            <Route path="/" element={<Home />} />
             <Route path="/dashboard" element={<CommandCenter />} />
             <Route path="/hotspots" element={<HotspotIntelligence />} />
             <Route path="/predictive" element={<PredictiveAnalytics />} />
