@@ -1,51 +1,49 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import 'leaflet/dist/leaflet.css';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
 import Navigation from './components/Layout/Navigation';
-import CommandCenter from './pages/CommandCenter';
-import HotspotIntelligence from './pages/HotspotIntelligence';
-import PredictiveAnalytics from './pages/PredictiveAnalytics';
-import IncidentResponse from './pages/IncidentResponse';
-import Copilot from './pages/Copilot';
+import { TrafficProvider } from './traffic/TrafficContext';
 import Home from './pages/Home';
 
-const Layout = () => {
-  const location = useLocation();
-  const isHome = location.pathname === '/';
+const CommandCenter = lazy(() => import('./pages/CommandCenter'));
+const HotspotIntelligence = lazy(() => import('./pages/HotspotIntelligence'));
+const PredictiveAnalytics = lazy(() => import('./pages/PredictiveAnalytics'));
+const IncidentResponse = lazy(() => import('./pages/IncidentResponse'));
+const Copilot = lazy(() => import('./pages/Copilot'));
 
+function Shell() {
   return (
-    <div className={`app-container${isHome ? ' home-app' : ''}`}>
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navigation />
-      <main
-        className={`page-content${isHome ? ' home-content' : ''}`}
-        style={isHome ? undefined : { overflowX: 'auto', overflowY: 'hidden' }}
-      >
-        <div
-          style={
-            isHome
-              ? undefined
-              : { minWidth: '1200px', height: '100%', position: 'relative', overflow: 'hidden' }
-          }
-        >
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/dashboard" element={<CommandCenter />} />
-            <Route path="/hotspots" element={<HotspotIntelligence />} />
-            <Route path="/predictive" element={<PredictiveAnalytics />} />
-            <Route path="/incident-response" element={<IncidentResponse />} />
-            <Route path="/copilot" element={<Copilot />} />
-          </Routes>
-        </div>
+      <main id="main-content" tabIndex={-1}>
+        <Suspense fallback={<p className="route-loading" role="status">Opening workspace…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Layout />
-    </BrowserRouter>
+    </>
   );
 }
 
-export default App;
+function Operations() {
+  return <TrafficProvider><Outlet /></TrafficProvider>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route index element={<Home />} />
+          <Route element={<Operations />}>
+            <Route path="dashboard" element={<CommandCenter />} />
+            <Route path="hotspots" element={<HotspotIntelligence />} />
+            <Route path="predictive" element={<PredictiveAnalytics />} />
+            <Route path="incident-response" element={<IncidentResponse />} />
+            <Route path="copilot" element={<Copilot />} />
+          </Route>
+          <Route path="*" element={<div className="workspace"><h1>Page not found</h1><Link className="button primary" to="/">Return home</Link></div>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}

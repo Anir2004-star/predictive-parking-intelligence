@@ -1,39 +1,36 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
-import { Activity, ChartNoAxesCombined, CircleAlert, House, MapPin, Menu, MessagesSquare, Radio, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu, Route, X } from 'lucide-react';
+import { trafficLink } from '../../traffic/api';
 
 const links = [
-  { path: '/', label: 'Home', icon: House },
-  { path: '/dashboard', label: 'Command center', icon: Radio },
-  { path: '/hotspots', label: 'Hotspot intelligence', icon: MapPin },
-  { path: '/predictive', label: 'Predictive analytics', icon: ChartNoAxesCombined },
-  { path: '/incident-response', label: 'Incident response', icon: CircleAlert },
-  { path: '/copilot', label: 'Parking copilot', icon: MessagesSquare },
+  ['/', 'Home'],
+  ['/dashboard', 'Command Center'],
+  ['/hotspots', 'Hotspots'],
+  ['/predictive', 'Forecast'],
+  ['/incident-response', 'Response'],
+  ['/copilot', 'Copilot'],
 ];
 
 export default function Navigation() {
-  const [collapsed, setCollapsed] = useState(false);
-
+  const [open, setOpen] = useState(false);
+  const { search } = useLocation();
+  const station = new URLSearchParams(search).get('station');
   return (
-    <aside className={`nav-sidebar traffic-sidebar${collapsed ? ' traffic-sidebar-collapsed' : ''}`}>
-      <div className="nav-header traffic-nav-header">
-        <NavLink to="/" className="traffic-brand">
-          <span className="traffic-brand-icon"><Activity size={20} aria-hidden="true" /></span>
+    <header className="site-header">
+      <div className="header-inner">
+        <Link className="brand" to="/" onClick={() => setOpen(false)}>
+          <span className="brand-mark"><Route size={22} aria-hidden="true" /></span>
           <span><strong>Bengaluru</strong><small>Traffic Intelligence</small></span>
-        </NavLink>
-        <button type="button" className="traffic-nav-toggle" onClick={() => setCollapsed(!collapsed)}
-          aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
-          aria-expanded={!collapsed} aria-controls="traffic-navigation">
-          {collapsed ? <Menu size={19} /> : <X size={19} />}
+        </Link>
+        <button type="button" className="nav-toggle" aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open} aria-controls="primary-nav" onClick={() => setOpen(!open)}>
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
+        <nav id="primary-nav" className={open ? 'site-nav is-open' : 'site-nav'} aria-label="Primary">
+          {links.map(([to, label]) => <NavLink key={to} end to={trafficLink(to, to !== '/' ? station : null)} onClick={() => setOpen(false)}>{label}</NavLink>)}
+        </nav>
       </div>
-      <nav id="traffic-navigation" aria-label="Main navigation" className="nav-menu" hidden={collapsed}>
-        {links.map(({ path, label, icon: Icon }) => (
-          <NavLink key={path} to={path} end={path === '/'} className="nav-item">
-            <Icon size={18} aria-hidden="true" /> {label}
-          </NavLink>
-        ))}
-      </nav>
-    </aside>
+    </header>
   );
 }
